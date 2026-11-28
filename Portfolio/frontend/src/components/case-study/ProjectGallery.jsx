@@ -39,6 +39,7 @@ export const ProjectGallery = ({ images, index: sectionIndex, onOpen }) => {
   const dragged = useRef(false);
   const image = images[pager.index];
   const many = images.length > 1;
+  const imageRatio = image.width > 0 && image.height > 0 ? image.width / image.height : undefined;
 
   // Warm the next image so paging feels instant (one image ahead, not the whole gallery).
   useEffect(() => {
@@ -50,7 +51,7 @@ export const ProjectGallery = ({ images, index: sectionIndex, onOpen }) => {
 
   return (
     <section className="cs-section" aria-labelledby="cs-gallery-title">
-      <div className="cs-shell cs-gallery">
+      <div className="cs-shell cs-gallery" style={{ '--cs-gallery-image-ratio': imageRatio }}>
         <SectionHeader id="cs-gallery-title" index={sectionIndex} eyebrow="Gallery" title="A closer" highlight="look." />
         <Reveal>
           <div
@@ -86,11 +87,18 @@ export const ProjectGallery = ({ images, index: sectionIndex, onOpen }) => {
                   onClick={() => { if (!dragged.current) onOpen(images, pager.index); dragged.current = false; }}
                   aria-label={`Enlarge image ${pager.index + 1}${image.caption ? `: ${image.caption}` : ''}`}
                 >
-                  <ResponsiveImage image={image} sizes="(min-width: 1280px) 1240px, 100vw" draggable={false} />
+                  <ResponsiveImage image={image} sizes="auto, 100vw" draggable={false} />
                 </button>
               </motion.div>
             </AnimatePresence>
-            <div className="cs-stage-controls">
+          </div>
+          <div className="cs-gallery-meta">
+            <p className="cs-caption" aria-live="polite">
+              {image.category_label && <span className="cs-chip">{image.category_label}</span>}
+              {image.caption}
+            </p>
+            <div className="cs-stage-controls" onKeyDown={many ? pager.onKeyDown : undefined}>
+              {many && <span className="cs-counter" aria-hidden="true"><b>{String(pager.index + 1).padStart(2, '0')}</b> / {String(images.length).padStart(2, '0')}</span>}
               <button type="button" className="cs-icon-btn" onClick={() => onOpen(images, pager.index)} aria-label="Open full screen"><ZoomIn size={18} /></button>
               {many && (
                 <>
@@ -99,13 +107,6 @@ export const ProjectGallery = ({ images, index: sectionIndex, onOpen }) => {
                 </>
               )}
             </div>
-          </div>
-          <div className="cs-gallery-meta">
-            <p className="cs-caption" aria-live="polite">
-              {image.category_label && <span className="cs-chip">{image.category_label}</span>}
-              {image.caption}
-            </p>
-            {many && <span className="cs-counter" aria-hidden="true"><b>{String(pager.index + 1).padStart(2, '0')}</b> / {String(images.length).padStart(2, '0')}</span>}
           </div>
           {many && (
             <ul className="cs-thumbs" aria-label="Choose an image">
