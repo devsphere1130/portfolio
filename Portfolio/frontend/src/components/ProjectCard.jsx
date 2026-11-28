@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { useContent } from '../content/hooks';
 import { fillTemplate } from '../lib/whatsapp';
 import { WhatsAppLink } from './whatsapp/WhatsAppLink';
-import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -14,7 +13,6 @@ export const ProjectCard = ({ project, index }) => {
   const cardRef = useRef(null);
   const { whatsapp } = useContent();
   const imageRef = useRef(null);
-  const contentRef = useRef(null);
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
@@ -64,19 +62,17 @@ export const ProjectCard = ({ project, index }) => {
   };
 
   return (
-    <motion.article
+    <article
       ref={cardRef}
-      onMouseEnter={handleHover}
-      onMouseLeave={handleHoverEnd}
-      whileHover={{ y: -6 }}
-      className={`group relative grid w-full min-w-0 max-w-full grid-cols-[minmax(0,1fr)] cursor-pointer gap-8 xl:grid-cols-2 xl:items-center ${
+      className={`relative grid w-full min-w-0 max-w-full grid-cols-[minmax(0,1fr)] cursor-pointer gap-8 xl:grid-cols-2 xl:items-stretch ${
         index % 2 ? 'xl:[&_.project-image]:order-2' : ''
       }`}
       data-cursor="view"
     >
       {/* The image is a link too (the text panel's backdrop-filter stops the title's overlay at that panel). */}
       <Link to={`/work/${project.slug}`} tabIndex={-1} aria-hidden="true"
-            className="project-image relative block min-w-0 aspect-[16/10] overflow-hidden rounded-lg border border-white/10 bg-[#050b12]">
+            onMouseEnter={handleHover} onMouseLeave={handleHoverEnd}
+            className="project-card-panel project-image group/project-image relative block aspect-[16/10] w-full min-w-0 overflow-hidden rounded-lg border border-white/10 bg-[#050b12]">
         {project.image && !imageFailed ? (
           <img
             ref={imageRef}
@@ -85,7 +81,7 @@ export const ProjectCard = ({ project, index }) => {
             loading="lazy"
             decoding="async"
             onError={() => setImageFailed(true)}
-            className="absolute inset-0 h-full w-full object-contain opacity-90 saturate-90 transition-opacity duration-300 group-hover:opacity-100"
+            className="absolute inset-0 h-full w-full object-cover opacity-90 saturate-90 transition-opacity duration-300 group-hover/project-image:opacity-100"
           />
         ) : (
           // No cover uploaded yet: an abstract branded panel (never a broken image or fake screenshot).
@@ -95,13 +91,13 @@ export const ProjectCard = ({ project, index }) => {
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
-        <div aria-hidden="true" className="absolute bottom-6 left-6 flex items-center gap-3 rounded-full border border-white/10 bg-slate-950/70 px-4 py-2 text-white opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100">
+        <div aria-hidden="true" className="absolute bottom-6 left-6 flex items-center gap-3 rounded-full border border-white/10 bg-slate-950/70 px-4 py-2 text-white opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover/project-image:opacity-100">
             <span className="text-sm font-semibold">View Case Study</span>
             <ArrowRight size={20} />
         </div>
       </Link>
 
-      <div ref={contentRef} className="glass-panel min-w-0 rounded-lg p-6 md:p-8">
+      <div className="project-card-panel glass-panel group/project-copy min-w-0 rounded-lg p-6 md:p-8">
         <div className="mb-5 flex flex-wrap items-center gap-3">
           <span className="text-xs font-bold uppercase tracking-[0.24em] text-sky-300">
             {project.category}
@@ -114,7 +110,7 @@ export const ProjectCard = ({ project, index }) => {
           )}
         </div>
 
-        <h3 className="text-3xl font-semibold tracking-tight text-white transition-colors group-hover:text-sky-200 md:text-5xl">
+        <h3 className="text-3xl font-semibold tracking-tight text-white transition-colors group-hover/project-copy:text-sky-200 md:text-5xl">
           {/* The title link covers the whole card, so a click anywhere opens the case study. */}
           <Link to={`/work/${project.slug}`} className="after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-sky-300">
             {project.title}
@@ -158,6 +154,6 @@ export const ProjectCard = ({ project, index }) => {
           )}
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 };

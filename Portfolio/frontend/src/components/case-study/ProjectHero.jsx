@@ -40,10 +40,10 @@ export const ProjectHero = ({ project, onExplore }) => {
         <motion.div className="cs-hero-glow" style={{ y: glowY }} />
       </div>
       <div className={`cs-shell cs-hero-grid ${media ? 'has-media' : ''}`}>
+        <motion.div className="cs-hero-nav" {...rise(0)}>
+          <Link to="/projects" className="cs-back"><ArrowLeft size={16} aria-hidden="true" />All work</Link>
+        </motion.div>
         <div className="cs-hero-copy">
-          <motion.div {...rise(0)}>
-            <Link to="/projects" className="cs-back"><ArrowLeft size={16} aria-hidden="true" />All work</Link>
-          </motion.div>
           {labels.length > 0 && (
             <motion.p className="cs-eyebrow" {...rise(1)}>
               <span className="cs-eyebrow-dot" aria-hidden="true" />{labels.join(' · ')}
