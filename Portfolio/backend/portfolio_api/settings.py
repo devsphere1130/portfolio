@@ -6,6 +6,7 @@ python-decouple). See `.env.example` for the full list. Production refuses to st
 values are missing instead of silently falling back to insecure defaults.
 """
 
+import os
 import sys
 import tempfile
 from datetime import timedelta
@@ -49,6 +50,13 @@ if IS_PRODUCTION and (len(SECRET_KEY) < 40 or SECRET_KEY.startswith(('dev-', 'dj
 ALLOWED_HOSTS = env('DJANGO_ALLOWED_HOSTS', legacy='ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
 if IS_PRODUCTION and '*' in ALLOWED_HOSTS:
     raise ImproperlyConfigured('DJANGO_ALLOWED_HOSTS must list your real domain(s) in production, not "*".')
+
+# Vercel assigns a new deployment hostname on each build. Trust only the supplied exact domains.
+if os.environ.get('VERCEL') == '1':
+    for variable in ('VERCEL_URL', 'VERCEL_BRANCH_URL'):
+        host = os.environ.get(variable, '').strip().lower()
+        if host and not host.startswith('.') and '*' not in host and host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(host)
 
 
 # ---------------------------------------------------------------------------

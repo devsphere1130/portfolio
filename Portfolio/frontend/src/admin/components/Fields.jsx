@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { ArrowDown, ArrowUp, ImagePlus, Plus, Trash2, X } from 'lucide-react';
 import { api } from '../../lib/api';
+import { useToast } from '../toastContext';
 import { Spinner } from './Feedback';
 
 /**
@@ -170,20 +171,53 @@ const MediaInput = ({ value, onChange }) => {
 };
 
 export const MediaPicker = ({ onClose, onPick }) => {
+  const { confirm, notify } = useToast();
   const [items, setItems] = useState(null);
   const [search, setSearch] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [error, setError] = useState('');
-
-  const load = useCallback(async () => {
-    const data = await api('/admin/media/', { query: { search, page_size: 60 } });
-    setItems(data.results);
-  }, [search]);
+  const busy = uploading || removing;
 
   useEffect(() => {
-    const t = setTimeout(() => load().catch((e) => setError(e.message)), 200);
-    return () => clearTimeout(t);
-  }, [load]);
+    if (removing) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const data = await api('/admin/media/', { query: { search, page_size: 60 }, signal: controller.signal });
+        if (!controller.signal.aborted) setItems(data.results);
+      } catch (e) {
+        if (!controller.signal.aborted) setError(e.message);
+      }
+    }, 200);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [search, removing]);
+
+  const remove = async (asset) => {
+    setRemoving(true);
+    try {
+      const confirmed = await confirm({
+        title: 'Remove this image?',
+        message: `“${asset.original_filename}” will be permanently deleted from the media library if it is unused.`,
+        confirmLabel: 'Remove',
+        danger: true,
+      });
+      if (!confirmed) return;
+
+      setError('');
+      await api(`/admin/media/${asset.id}/`, { method: 'DELETE' });
+      setItems((current) => current.filter((item) => item.id !== asset.id));
+      notify('Image removed from the media library.');
+    } catch (e) {
+      const references = e.data?.references?.map(({ label }) => label).join(', ');
+      setError(references ? `${e.message} Used in ${references}.` : e.message);
+    } finally {
+      setRemoving(false);
+    }
+  };
 
   const upload = async (file) => {
     if (!file) return;
@@ -207,7 +241,7 @@ export const MediaPicker = ({ onClose, onPick }) => {
           <input className="admin-input max-w-xs" placeholder="Search images" value={search} onChange={(e) => setSearch(e.target.value)} />
           <label className="admin-btn admin-btn-primary cursor-pointer">
             <ImagePlus size={15} />{uploading ? 'Uploading…' : 'Upload new'}
-            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={uploading}
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={busy}
                    onChange={(e) => upload(e.target.files?.[0])} />
           </label>
           <button type="button" className="admin-btn ml-auto" onClick={onClose}>Close</button>
@@ -215,11 +249,18 @@ export const MediaPicker = ({ onClose, onPick }) => {
         {error && <p role="alert" className="px-4 pt-3 text-sm text-red-300">{error}</p>}
         <div className="admin-scroll grid flex-1 grid-cols-2 gap-3 overflow-y-auto p-4 sm:grid-cols-4">
           {items === null ? <Spinner /> : items.length === 0 ? <p className="col-span-full text-sm text-slate-400">No images yet. Upload one above.</p> : items.map((asset) => (
-            <button key={asset.id} type="button" onClick={() => onPick(asset)}
-                    className="group overflow-hidden rounded-lg border border-white/10 text-left hover:border-sky-300/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300">
-              <img src={asset.thumbnail_url} alt={asset.alt_text || ''} className="aspect-[4/3] w-full object-cover" loading="lazy" />
-              <span className="block truncate px-2 py-1.5 text-xs text-slate-400 group-hover:text-slate-200">{asset.original_filename}</span>
-            </button>
+            <div key={asset.id} className="min-w-0 overflow-hidden rounded-lg border border-white/10 focus-within:border-sky-300/50 hover:border-sky-300/50">
+              <button type="button" className="group block w-full text-left focus-visible:outline-offset-[-2px]" disabled={busy} onClick={() => onPick(asset)}>
+                <img src={asset.thumbnail_url} alt={asset.alt_text || ''} className="aspect-[4/3] w-full object-cover" loading="lazy" />
+                <span className="block truncate px-2 py-1.5 text-xs text-slate-400 group-hover:text-slate-200">{asset.original_filename}</span>
+              </button>
+              <div className="border-t border-white/10 p-2">
+                <button type="button" className="admin-btn admin-btn-sm admin-btn-danger" disabled={busy}
+                        aria-label={`Remove ${asset.original_filename}`} onClick={() => remove(asset)}>
+                  <Trash2 size={14} aria-hidden="true" />Remove
+                </button>
+              </div>
+            </div>
           ))}
         </div>
       </div>

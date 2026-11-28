@@ -101,6 +101,59 @@
   backdrop-filter: blur(18px);
 }
 
+@media (hover: hover) {
+  .project-card-panel {
+    transition: border-color 240ms ease;
+  }
+
+  .project-card-panel:hover {
+    border-color: rgb(125 211 252 / 60%);
+  }
+}
+
+@property --project-border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes project-border-orbit {
+  to { --project-border-angle: 360deg; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  @supports (mask-composite: exclude) {
+    .project-card-panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      padding: 2px;
+      border-radius: inherit;
+      background: conic-gradient(
+        from var(--project-border-angle),
+        transparent 9%, #5cc8ff 25%, #d9f9ff 30%, transparent 33%,
+        transparent 59%, #5cc8ff 75%, #d9f9ff 80%, transparent 83%
+      );
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 240ms ease;
+      animation: project-border-orbit 3s linear infinite paused;
+    }
+
+    .project-card-panel:hover {
+      border-color: rgb(125 211 252 / 25%);
+    }
+
+    .project-card-panel:hover::after {
+      opacity: 1;
+      animation-play-state: running;
+    }
+  }
+}
+
 .section-shell {
   width: min(100% - 2rem, 1180px);
   margin-inline: auto;
