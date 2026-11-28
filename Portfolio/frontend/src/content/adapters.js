@@ -22,7 +22,7 @@ export const toTechGroups = (items) => {
 
 export const toProject = (p) => ({
   id: p.slug, slug: p.slug, title: p.title, category: p.category, problem: p.problem_statement,
-  description: p.description || p.short_description, technologies: p.technologies || [],
+  description: p.short_description?.trim() || p.description, technologies: p.technologies || [],
   image: p.cover?.url || null, imageAlt: p.cover?.alt_text || p.title, isFeatured: p.is_featured,
   imageWidth: p.cover?.width, imageHeight: p.cover?.height,
   projectUrl: p.project_url, repositoryUrl: p.repository_url,

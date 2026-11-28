@@ -9,10 +9,19 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+function previewText(text, wordLimit) {
+  const preview = text?.trim();
+  if (!preview) return '';
+  const words = preview.split(/\s+/);
+  return words.length > wordLimit ? `${words.slice(0, wordLimit).join(' ')}…` : preview;
+}
+
 export const ProjectCard = ({ project, index }) => {
   const cardRef = useRef(null);
   const { whatsapp } = useContent();
   const [imageFailed, setImageFailed] = useState(false);
+  const problem = previewText(project.problem, 18);
+  const description = previewText(project.description, 28);
 
   useEffect(() => {
     setImageFailed(false);
@@ -76,45 +85,46 @@ export const ProjectCard = ({ project, index }) => {
       </Link>
 
       <div className="project-card-panel project-card-copy glass-panel group/project-copy min-w-0 rounded-lg p-6 md:p-8 xl:flex xl:flex-col xl:p-5">
-        <div className="detail-panel-scroll wrap-anywhere xl:min-h-0 xl:flex-1 xl:overflow-y-auto" data-lenis-prevent-wheel>
-          <div className="mb-5 flex flex-wrap items-center gap-3 xl:mb-3">
-            <span className="text-xs font-bold uppercase tracking-[0.24em] text-sky-300">
+        <div className="wrap-anywhere xl:min-h-0 xl:flex-1 xl:overflow-clip">
+          <div className="mb-5 flex flex-wrap items-center gap-3 xl:mb-2 xl:flex-nowrap">
+            <span className="min-w-0 text-xs font-bold uppercase tracking-[0.24em] text-sky-300 xl:truncate">
               {project.category}
             </span>
             {project.isFeatured && (
               <>
-                <div className="h-1 w-1 rounded-full bg-slate-600" />
-                <span className="text-xs text-slate-500">Featured Project</span>
+                <div className="h-1 w-1 shrink-0 rounded-full bg-slate-600" />
+                <span className="shrink-0 text-xs text-slate-500">Featured Project</span>
               </>
             )}
           </div>
 
-          <h3 className="text-3xl font-semibold tracking-tight text-white transition-colors group-hover/project-copy:text-sky-200 md:text-5xl xl:text-4xl">
+          <h3 className="text-3xl font-semibold tracking-tight text-white transition-colors group-hover/project-copy:text-sky-200 md:text-5xl xl:line-clamp-2 xl:text-4xl xl:leading-[1.1]">
             {/* The title link covers the text panel. */}
             <Link to={`/work/${project.slug}`} className="after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-sky-300">
               {project.title}
             </Link>
           </h3>
 
-          {project.problem && (
+          {problem && (
             <>
               <p className="mt-5 text-sm font-semibold uppercase tracking-[0.18em] text-slate-500 xl:mt-3">Problem</p>
-              <p className="mt-2 leading-7 text-slate-300 xl:mt-1 xl:leading-6">{project.problem}</p>
+              <p className="mt-2 leading-7 text-slate-300 xl:mt-1 xl:line-clamp-1 xl:leading-6">{problem}</p>
             </>
           )}
 
-          {project.description && (
+          {description && (
             <>
               <p className="mt-5 text-sm font-semibold uppercase tracking-[0.18em] text-slate-500 xl:mt-3">Built</p>
-              <p className="mt-2 leading-7 text-slate-400 xl:mt-1 xl:leading-6">{project.description}</p>
+              <p className="mt-2 leading-7 text-slate-400 xl:mt-1 xl:line-clamp-2 xl:leading-6">{description}</p>
             </>
           )}
 
-          <div className="flex flex-wrap gap-2 pt-6 xl:pt-4">
-            {project.technologies.map((tech) => (
+          <div className="flex flex-wrap gap-2 pt-6 xl:flex-nowrap xl:pt-3">
+            {project.technologies.slice(0, 5).map((tech) => (
               <span
                 key={tech}
-                className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-slate-300 transition-colors hover:border-sky-300/50"
+                title={tech}
+                className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-slate-300 transition-colors hover:border-sky-300/50 xl:min-w-0 xl:truncate"
               >
                 {tech}
               </span>
