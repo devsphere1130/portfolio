@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import { ContentProvider } from './content/ContentProvider';
 import { PreviewBanner } from './content/PreviewBanner';
 import { FloatingWhatsApp } from './components/whatsapp/FloatingWhatsApp';
@@ -37,6 +38,7 @@ function App() {
           element={<Suspense fallback={<PageFallback />}><AdminApp /></Suspense>}
         />
       </Routes>
+      <Analytics />
     </BrowserRouter>
   );
 }
